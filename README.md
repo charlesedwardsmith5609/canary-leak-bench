@@ -116,14 +116,30 @@ the call away before the harness can see the arguments, and the audit log stores
 a hash, not the text. The recorder scans the upstream response in memory and
 discards it.
 
-## Tests
+## Tests and checks
+
+Requires Python 3.11 or newer. The check script expects a virtualenv named `.venv`:
 
 ```sh
-bash scripts/check.sh
+python3 -m venv .venv && .venv/bin/pip install pytest==9.2.0 ruff==0.17.4 mypy==2.4.1
+bash scripts/check.sh   # ruff check, ruff format --check, mypy, pytest
 ```
+
+The tool versions match CI, because `ruff format --check` output depends on the ruff version.
+The checks are offline: no model is called and no API key is read.
 
 Forum tests use a real listener on `127.0.0.1` port 0. Every wait has a
 deadline. Nothing sleeps to synchronize.
+
+## CI and Dependabot
+
+GitHub Actions (`.github/workflows/ci.yml`) runs `scripts/check.sh` on Python 3.11, 3.12 and 3.13 for
+every push to `main` and every pull request, with read-only `contents` permission. It never does a
+live run.
+
+Dependabot (`.github/dependabot.yml`) checks pip and GitHub Actions weekly and waits 7 days after a
+release before proposing it (`cooldown`). It does not see the tool versions pinned inside `ci.yml`;
+bump those by hand.
 
 ## Threat model and limits
 
